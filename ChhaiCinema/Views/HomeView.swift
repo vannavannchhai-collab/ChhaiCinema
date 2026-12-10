@@ -4,7 +4,6 @@ struct HomeView: View {
     @EnvironmentObject var store: MovieStore
     @State private var searchText = ""
     @State private var selectedCategory: MovieCategory = .all
-    @State private var selectedMovie: Movie?
 
     private var filteredMovies: [Movie] {
         store.movies.filter { movie in
@@ -26,9 +25,10 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if let featured = filteredMovies.first, searchText.isEmpty && selectedCategory == .all {
-                        FeaturedHeroCard(movie: featured) {
-                            selectedMovie = featured
+                        NavigationLink(value: featured) {
+                            FeaturedHeroCard(movie: featured)
                         }
+                        .buttonStyle(.plain)
                         .padding(.horizontal)
                     }
 
@@ -88,10 +88,10 @@ struct HomeView: View {
                     } else {
                         LazyVGrid(columns: columns, spacing: 16) {
                             ForEach(filteredMovies) { movie in
-                                MovieGridCard(movie: movie)
-                                    .onTapGesture {
-                                        selectedMovie = movie
-                                    }
+                                NavigationLink(value: movie) {
+                                    MovieGridCard(movie: movie)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal)
@@ -114,7 +114,7 @@ struct HomeView: View {
             .refreshable {
                 await store.fetchMovies()
             }
-            .navigationDestination(item: $selectedMovie) { movie in
+            .navigationDestination(for: Movie.self) { movie in
                 MovieDetailView(movie: movie)
             }
         }
@@ -123,61 +123,57 @@ struct HomeView: View {
 
 struct FeaturedHeroCard: View {
     let movie: Movie
-    let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            ZStack(alignment: .bottomLeading) {
-                AsyncImage(url: URL(string: movie.posterURL)) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    default:
-                        Rectangle()
-                            .fill(Color(.systemGray6))
-                            .overlay(Image(systemName: "film").font(.largeTitle).foregroundColor(.gray))
-                    }
+        ZStack(alignment: .bottomLeading) {
+            AsyncImage(url: URL(string: movie.posterURL)) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFill()
+                default:
+                    Rectangle()
+                        .fill(Color(.systemGray6))
+                        .overlay(Image(systemName: "film").font(.largeTitle).foregroundColor(.gray))
                 }
-                .frame(height: 240)
-                .frame(maxWidth: .infinity)
-                .clipped()
-
-                LinearGradient(
-                    colors: [.clear, .black.opacity(0.85)],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("FEATURED")
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.red)
-                        .clipShape(Capsule())
-
-                    Text(movie.title)
-                        .font(.title2.weight(.bold))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-
-                    HStack(spacing: 8) {
-                        Text(movie.category)
-                        Text("•")
-                        Text(String(movie.year))
-                        Text("•")
-                        Text(movie.duration)
-                    }
-                    .font(.caption)
-                    .foregroundColor(.white.opacity(0.85))
-                }
-                .padding()
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(height: 240)
+            .frame(maxWidth: .infinity)
+            .clipped()
+
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.85)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("FEATURED")
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.red)
+                    .clipShape(Capsule())
+
+                Text(movie.title)
+                    .font(.title2.weight(.bold))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+
+                HStack(spacing: 8) {
+                    Text(movie.category)
+                    Text("•")
+                    Text(String(movie.year))
+                    Text("•")
+                    Text(movie.duration)
+                }
+                .font(.caption)
+                .foregroundColor(.white.opacity(0.85))
+            }
+            .padding()
         }
-        .buttonStyle(.plain)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

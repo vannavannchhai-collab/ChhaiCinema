@@ -8,7 +8,7 @@ enum AppConfig {
     static let supabaseAnonKey = "sb_publishable_Lq2AcVr-BwyTdGB9aJZPeg_NXEuWO-H"
 
     // 3. Admin PIN for uploading & deleting movies (change this to your secret PIN)
-    static let adminPIN = "Vannchhai@$1"
+    static let adminPIN = "121314"
 
     // Storage bucket names in Supabase
     static let videosBucket = "videos"
